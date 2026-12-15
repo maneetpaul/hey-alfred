@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hey Alfred: an unofficial HEY workflow for Alfred</title>
+  <meta name="description" content="An unofficial HEY workflow for Alfred. See your Imbox, Reply Later and Set Aside, and sort email from the keyboard without opening HEY.">
+  <meta property="og:title" content="Hey Alfred: an unofficial HEY workflow for Alfred">
+  <meta property="og:description" content="An unofficial HEY workflow for Alfred. See your Imbox, Reply Later and Set Aside, and sort email from the keyboard without opening HEY.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Crect%20width%3D%22100%22%20height%3D%22100%22%20rx%3D%2222%22%20fill%3D%22%235522fa%22%2F%3E%3Crect%20x%3D%2215.5%22%20y%3D%2225%22%20width%3D%2269%22%20height%3D%2250.9%22%20rx%3D%225.6%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M19%2028.9l31%2021.3%2031-21.3%22%20fill%3D%22none%22%20stroke%3D%22%235522fa%22%20stroke-width%3D%223.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M50%2054.3L31.9%2044v20.7zM50%2054.3L68.1%2044v20.7z%22%20fill%3D%22%23171f38%22%20stroke%3D%22%23171f38%22%20stroke-width%3D%223.4%22%20stroke-linejoin%3D%22round%22%2F%3E%3Crect%20x%3D%2244.5%22%20y%3D%2247.9%22%20width%3D%2211%22%20height%3D%2212.7%22%20rx%3D%223.3%22%20fill%3D%22%23171f38%22%20stroke%3D%22%23fff%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E">
+  <style>:root { --accent: #5522fa; --block: #5522fa; --accent-ink: #5522fa; --accent-soft: #e6defe; --on-accent: #ffffff; --ink: #1e1c28; --ink-soft: #565b58; --bg: #f4f3f7; --card: #ffffff; --line: #d9d8e1; } @media (prefers-color-scheme: dark) { :root { --accent: #5522fa; --block: #5522fa; --accent-ink: #b49efd; --accent-soft: #241752; --on-accent: #13131a; --ink: #eff1ef; --ink-soft: #abb2ae; --bg: #13131a; --card: #1f1f25; --line: #323238; color-scheme: dark; } }</style>
+  <link rel="stylesheet" href="styles.css?v=201d1c78">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#5522fa"/><rect x="15.5" y="25" width="69" height="50.9" rx="5.6" fill="#fff"/><path d="M19 28.9l31 21.3 31-21.3" fill="none" stroke="#5522fa" stroke-width="3.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 54.3L31.9 44v20.7zM50 54.3L68.1 44v20.7z" fill="#171f38" stroke="#171f38" stroke-width="3.4" stroke-linejoin="round"/><rect x="44.5" y="47.9" width="11" height="12.7" rx="3.3" fill="#171f38" stroke="#fff" stroke-width="1.5"/></svg>Hey Alfred</a>
+      <nav aria-label="Main"><a href="#install">Install</a><a href="#questions">Questions</a><a href="https://github.com/maneetpaul/hey-alfred">GitHub</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <h1>Blaze through your email.</h1>
+        <p class="lead">Hey Alfred is an unofficial HEY workflow for Alfred. It shows your Imbox, Reply Later and Set Aside in a small window you can sort from the keyboard.</p>
+        <a class="button" href="https://github.com/maneetpaul/hey-alfred/releases/latest">Download the workflow</a>
+        <p class="fine">Free and open source, for Mac. Needs Alfred 6 with the Powerpack.</p>
+        <div class="byline">
+          <img src="img/maneet-creator-small.webp" alt="" width="52" height="52">
+          <p><b>Made by Maneetpaul Singh</b>...with some help from Claude.</p>
+        </div>
+      </div>
+      <div class="demo" id="demo"><div class="window" id="window" tabindex="0" role="group" aria-label="A working copy of the Hey Alfred window, with made-up emails">
+  <div class="head">
+    <b id="title"></b>
+    <div class="boxes"><button type="button" data-box="imbox">Imbox</button><button type="button" data-box="later">Reply Later</button><button type="button" data-box="aside">Set Aside</button></div>
+  </div>
+  <ul id="mail"></ul>
+  <div class="actions">
+    <button type="button" data-key="e"><kbd>E</kbd>Seen</button>
+    <button type="button" data-key="l"><kbd>L</kbd>Reply Later</button>
+    <button type="button" data-key="a"><kbd>A</kbd>Set Aside</button>
+    <button type="button" data-key="z"><kbd>Z</kbd>Bubble up</button>
+  </div>
+</div>
+<p class="caption" id="words" aria-live="polite">Try it: pick an email, then press E, L or A</p>
+</div>
+    </section>
+
+    <section class="plain">
+      <h2>Type <code>hey</code> and you’re there</h2>
+      <div class="points">
+          <div><h3>Quickly mark as seen</h3><p>See what’s unread in your Imbox and mark emails as seen in seconds.</p></div>
+          <div><h3>Search from Alfred</h3><p>Type <code>hey</code> and a few words to search your email. Press Return to open the one you want in HEY.</p></div>
+          <div><h3>Set Aside and Reply Later</h3><p>Easily switch between your boxes without opening HEY.</p></div>
+        </div>
+    </section>
+
+    <section class="plain">
+      <h2>Every key</h2>
+      <dl class="keys"><div><dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Move through the list</dd></div><div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Switch box</dd></div><div><dt><kbd>↩</kbd><kbd>R</kbd></dt><dd>Open in HEY</dd></div><div><dt><kbd>E</kbd></dt><dd>Mark as seen</dd></div><div><dt><kbd>L</kbd></dt><dd>Move to Reply Later</dd></div><div><dt><kbd>A</kbd></dt><dd>Move to Set Aside</dd></div><div><dt><kbd>Z</kbd></dt><dd>Bubble up</dd></div></dl>
+    </section>
+
+    <section class="plain" id="install">
+      <div>
+        <h2>Install it</h2>
+        <div class="needs"><h3>You’ll need</h3><ul><li>A HEY account</li><li>Alfred 6 with the Powerpack</li><li><a href="https://github.com/basecamp/hey-cli">HEY’s command-line tool</a>, signed in</li></ul></div>
+      </div>
+      <div>
+        <ol class="steps"><li>Install HEY’s command-line tool by running <code>brew install --cask basecamp/tap/hey</code> in Terminal, then sign in with <code>hey auth login</code>.</li><li>Download the workflow from the <a href="https://github.com/maneetpaul/hey-alfred/releases/latest">latest release</a>.</li><li>Double-click the file to add it to Alfred.</li><li>Open Alfred, type <code>hey</code>, and pick a box.</li></ol>
+        <p class="more">Stuck? The <a href="https://github.com/maneetpaul/hey-alfred#readme">full guide</a> covers each step.</p>
+      </div>
+    </section>
+
+    <section class="private">
+      <h2>It can’t send or delete anything</h2>
+      <p>Hey Alfred can mark an email as seen, move it to Reply Later or Set Aside, and bubble it up. That’s all. It talks to HEY through HEY’s own command-line tool on your Mac.</p>
+    </section>
+
+    <section class="plain faq" id="questions">
+      <h2>Good to know</h2>
+      <div><details><summary>Is this made by HEY or Alfred?</summary><p>No. It’s an independent project that works with both.</p></details><details><summary>Can I reply from the window?</summary><p>Not in the window itself. Press Return or R and the email opens in HEY, ready for your reply.</p></details><details><summary>Why do I need HEY’s command-line tool?</summary><p>It’s how HEY lets other tools on your Mac read and sort your email. You sign in with HEY directly, so this workflow never sees your password.</p></details></div>
+    </section>
+
+    <section class="maker">
+      <img src="img/maneet-creator.webp" width="800" height="714" loading="lazy" alt="Maneet smiling in a yellow turban, with a bookshelf behind">
+      <div>
+        <h2>Why I made this</h2>
+        <p>Hey there, my name is Maneet (pronounced muh-neet).</p>
+        <p>As a HEY user, I kept wanting a quick way to navigate my email without needing to open the app, so I built this integration with Alfred.</p>
+        <p>If something isn’t working, or you have an idea, <a href="mailto:hello@maneetpaul.com">email me</a>.</p>
+        <p><a href="https://maneetpaul.com">More about me and my work</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom">
+    <div class="wrap">
+      <p>Made by <a href="https://maneetpaul.com">Maneetpaul Singh</a><span>An independent project, not made or endorsed by HEY, 37signals or Alfred.</span></p>
+      <nav aria-label="More">
+        <a href="https://github.com/maneetpaul/hey-alfred/releases">What’s New</a><a href="https://github.com/maneetpaul/hey-alfred/issues">Report a problem</a>
+        <a href="mailto:hello@maneetpaul.com">hello@maneetpaul.com</a>
+      </nav>
+    </div>
+  </footer>
+  <script src="demo.js?v=201d1c78"></script>
+</body>
+</html>
