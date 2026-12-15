@@ -30,7 +30,7 @@ An unofficial [HEY](https://www.hey.com) workflow for [Alfred](https://www.alfre
 
 3. Download `Hey-Alfred.alfredworkflow` from the [latest release](https://github.com/maneetpaul/hey-alfred/releases/latest) and double-click it. Alfred shows the workflow's settings; click **Import**.
 
-4. Open Alfred, type `h` and a space.
+4. Open Alfred, type `hey` and a space.
 
 **To update,** download the newest release and double-click it again. Your settings are kept.
 
@@ -38,8 +38,8 @@ An unofficial [HEY](https://www.hey.com) workflow for [Alfred](https://www.alfre
 
 | Type | What happens |
 |---|---|
-| `h` | Choose Imbox (unread only), Reply Later or Set Aside |
-| `h` and some words | Search your email. ↩ opens a result in HEY |
+| `hey` | Choose Imbox (unread only), Reply Later or Set Aside |
+| `hey` and some words | Search your email. ↩ opens a result in HEY |
 
 In the window:
 

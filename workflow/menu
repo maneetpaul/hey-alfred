@@ -1,8 +1,8 @@
 #!/usr/bin/osascript -l JavaScript
 
-// Script Filter behind the workflow's keyword ("h" unless changed).
-//   h            → Imbox (unread), Reply Later, Set Aside
-//   h <words>    → a box whose name starts with it goes first, then HEY
+// Script Filter behind the workflow's keyword ("hey" unless changed).
+//   hey          → Imbox (unread), Reply Later, Set Aside
+//   hey <words>  → a box whose name starts with it goes first, then HEY
 //                   search results for the words; ↩ opens the email in HEY
 // Each result sets "action" (box | open) for the workflow's Conditional.
 

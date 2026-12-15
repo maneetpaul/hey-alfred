@@ -215,7 +215,7 @@ You need HEY's own command-line tool, version 1.8.1 or newer, signed in. In Term
 
 ## Use it
 
-Type `h` for your unread Imbox, Reply Later and Set Aside, or `h` and some words to search. You can change the keyword below.
+Type `hey` for your unread Imbox, Reply Later and Set Aside, or `hey` and some words to search. You can change the keyword below.
 
 In the window: ↑↓ move, ←→ switch box, ↩ or R open in HEY, E mark seen, L Reply Later, A Set Aside, Z bubble up (then 1 tomorrow, 2 Saturday, 3 Monday).
 
@@ -264,9 +264,9 @@ It never sends, replies, trashes or deletes.</string>
 			<key>config</key>
 			<dict>
 				<key>default</key>
-				<string>h</string>
+				<string>hey</string>
 				<key>placeholder</key>
-				<string>h</string>
+				<string>hey</string>
 				<key>required</key>
 				<true/>
 				<key>trim</key>
@@ -285,7 +285,7 @@ It never sends, replies, trashes or deletes.</string>
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.0.1</string>
+	<string>1.0.2</string>
 	<key>webaddress</key>
 	<string>https://github.com/maneetpaul/hey-alfred</string>
 </dict>

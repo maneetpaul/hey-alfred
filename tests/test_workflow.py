@@ -182,7 +182,7 @@ class Workflow(unittest.TestCase):
         ui = json.loads((WORKFLOW / "HeyAlfred.alfredui" / "ui.json").read_text())
         self.assertEqual(info["bundleid"], ui["bundleid"])
         [setting] = info["userconfigurationconfig"]
-        self.assertEqual((setting["variable"], setting["config"]["default"]), ("keyword", "h"))
+        self.assertEqual((setting["variable"], setting["config"]["default"]), ("keyword", "hey"))
         for item in info["objects"]:
             config = item["config"]
             if "keyword" in config:
