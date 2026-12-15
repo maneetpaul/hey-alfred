@@ -1,0 +1,598 @@
+{
+  "bundleid": "com.maneetpaul.alfred.hey-alfred",
+  "log": {
+    "level": "error",
+    "internal": false
+  },
+  "variablesconfig": {
+    "query": {
+      "src": "args[0]"
+    }
+  },
+  "variables": {
+    "current_view": "imbox",
+    "bubble_open": "false"
+  },
+  "templates": {
+    "viewbutton": {
+      "type": "button",
+      "text": "{param:title}",
+      "bordered": false,
+      "contenttintcolour": "secondaryLabelColor",
+      "shortcut": "{param:shortcut}",
+      "tooltip": "{param:title} {param:shortcut}",
+      "events": [
+        {
+          "triggers": "actioned",
+          "action": [
+            {
+              "type": "script",
+              "src": "scripts/load-box",
+              "args": "{param:key}"
+            },
+            {
+              "type": "function",
+              "src": "mailList",
+              "args": "selectfirst"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "window": {
+    "title": "Hey Alfred",
+    "titlevisibility": false,
+    "titlebarappearstransparent": true,
+    "fullsizecontentview": true,
+    "blur": false,
+    "size": {
+      "width": 640,
+      "height": 520
+    },
+    "padding": 0,
+    "root": {
+      "type": "view",
+      "layout": "border",
+      "spacing": 8,
+      "components": [
+        {
+          "constraints": {
+            "region": "top"
+          },
+          "type": "view",
+          "layout": "border",
+          "components": [
+            {
+              "constraints": {
+                "region": "left"
+              },
+              "id": "viewTitle",
+              "type": "label",
+              "text": "Loading…",
+              "font": {
+                "size": "large"
+              }
+            },
+            {
+              "constraints": {
+                "region": "right"
+              },
+              "type": "view",
+              "layout": "inline",
+              "direction": "horizontal",
+              "spacing": 2,
+              "components": [
+                {
+                  "type": "template",
+                  "src": "viewbutton",
+                  "id": "btn_imbox",
+                  "params": {
+                    "title": "Imbox",
+                    "key": "imbox",
+                    "shortcut": "⌘1"
+                  }
+                },
+                {
+                  "type": "template",
+                  "src": "viewbutton",
+                  "id": "btn_replylater",
+                  "params": {
+                    "title": "Reply Later",
+                    "key": "replylater",
+                    "shortcut": "⌘2"
+                  }
+                },
+                {
+                  "type": "template",
+                  "src": "viewbutton",
+                  "id": "btn_setaside",
+                  "params": {
+                    "title": "Set Aside",
+                    "key": "setaside",
+                    "shortcut": "⌘3"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "constraints": {
+            "region": "centre"
+          },
+          "id": "mailList",
+          "type": "dataview",
+          "placeholder": "Nothing here",
+          "events": [
+            {
+              "triggers": "launched",
+              "action": [
+                {
+                  "type": "script",
+                  "src": "scripts/load-box",
+                  "args": "{var:query}"
+                },
+                {
+                  "type": "function",
+                  "src": "mailList",
+                  "args": "selectfirst"
+                }
+              ]
+            },
+            {
+              "triggers": "doubleclicked",
+              "action": {
+                "type": "script",
+                "src": "scripts/triage",
+                "args": [
+                  "open",
+                  "{value:mailList.selected.uid}",
+                  "{var:current_count}",
+                  "{var:bubble_open}"
+                ]
+              }
+            }
+          ],
+          "cell": {
+            "height": 56,
+            "init": {
+              "mailCell.background": null,
+              "mailName.colour": "labelColor",
+              "openButton.contenttintcolour": "secondaryLabelColor",
+              "mailDetail.colour": "secondaryLabelColor"
+            },
+            "selected": {
+              "mailCell.background": "selectedContentBackgroundColor",
+              "mailName.colour": "#ffffff",
+              "mailDetail.colour": "#ffffffd9",
+              "openButton.contenttintcolour": "#ffffff"
+            },
+            "root": {
+              "id": "mailCell",
+              "type": "view",
+              "layout": "border",
+              "padding": 6,
+              "spacing": 6,
+              "cornerradius": 6,
+              "components": [
+                {
+                  "constraints": {
+                    "region": "centre"
+                  },
+                  "type": "view",
+                  "layout": "inline",
+                  "direction": "vertical",
+                  "spacing": 2,
+                  "components": [
+                    {
+                      "id": "mailName",
+                      "type": "label",
+                      "font": {
+                        "size": 17
+                      }
+                    },
+                    {
+                      "id": "mailDetail",
+                      "type": "label",
+                      "font": {
+                        "size": 14
+                      },
+                      "colour": "secondaryLabelColor"
+                    }
+                  ]
+                },
+                {
+                  "constraints": {
+                    "region": "right"
+                  },
+                  "id": "openButton",
+                  "type": "button",
+                  "bordered": false,
+                  "image": {
+                    "type": "symbol",
+                    "src": "arrow.up.forward.app"
+                  },
+                  "tooltip": "Open in HEY",
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "scripts/triage",
+                        "args": [
+                          "open",
+                          "{data:uid}",
+                          "{var:current_count}",
+                          "{var:bubble_open}"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "data": {
+            "type": "basic",
+            "src": []
+          },
+          "focus": true,
+          "behaviour": {
+            "selection": {
+              "wrap": "vertical"
+            }
+          }
+        },
+        {
+          "constraints": {
+            "region": "bottom"
+          },
+          "type": "view",
+          "layout": "inline",
+          "direction": "vertical",
+          "spacing": 8,
+          "components": [
+            {
+              "id": "bubbleBar",
+              "type": "view",
+              "layout": "inline",
+              "direction": "vertical",
+              "spacing": 8,
+              "padding": 12,
+              "cornerradius": 8,
+              "background": "#e6effc",
+              "border": {
+                "width": 2,
+                "colour": "controlAccentColor"
+              },
+              "cliptobounds": true,
+              "hidden": true,
+              "constraints": {
+                "size": {
+                  "height": 1
+                }
+              },
+              "components": [
+                {
+                  "type": "label",
+                  "text": "⏫  Bubble up",
+                  "colour": "controlAccentColor",
+                  "font": {
+                    "size": 15
+                  },
+                  "id": "bubbleHeading"
+                },
+                {
+                  "type": "view",
+                  "layout": "inline",
+                  "direction": "horizontal",
+                  "spacing": 8,
+                  "components": [
+                    {
+                      "id": "bubble_tomorrow",
+                      "type": "button",
+                      "text": "1  Tomorrow",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "scripts/triage",
+                            "args": [
+                              "bubble-tomorrow",
+                              "{value:mailList.selected.uid}",
+                              "{var:current_count}",
+                              "{var:bubble_open}"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "bubble_weekend",
+                      "type": "button",
+                      "text": "2  Saturday",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "scripts/triage",
+                            "args": [
+                              "bubble-weekend",
+                              "{value:mailList.selected.uid}",
+                              "{var:current_count}",
+                              "{var:bubble_open}"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "bubble_nextweek",
+                      "type": "button",
+                      "text": "3  Next Monday",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "scripts/triage",
+                            "args": [
+                              "bubble-nextweek",
+                              "{value:mailList.selected.uid}",
+                              "{var:current_count}",
+                              "{var:bubble_open}"
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "id": "bubble_cancel",
+                      "type": "button",
+                      "text": "Z  Cancel",
+                      "events": [
+                        {
+                          "triggers": "actioned",
+                          "action": {
+                            "type": "script",
+                            "src": "scripts/triage",
+                            "args": [
+                              "bubble-close",
+                              "{value:mailList.selected.uid}",
+                              "{var:current_count}",
+                              "{var:bubble_open}"
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "view",
+              "layout": "border",
+              "components": [
+                {
+                  "constraints": {
+                    "region": "left"
+                  },
+                  "id": "hints",
+                  "type": "label",
+                  "text": "",
+                  "colour": "secondaryLabelColor",
+                  "font": {
+                    "size": "small"
+                  }
+                },
+                {
+                  "constraints": {
+                    "region": "right"
+                  },
+                  "id": "openSelected",
+                  "type": "button",
+                  "text": "Open",
+                  "events": [
+                    {
+                      "triggers": "actioned",
+                      "action": {
+                        "type": "script",
+                        "src": "scripts/triage",
+                        "args": [
+                          "open",
+                          "{value:mailList.selected.uid}",
+                          "{var:current_count}",
+                          "{var:bubble_open}"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "id": "footerHints"
+            }
+          ]
+        }
+      ],
+      "padding": 12,
+      "background": "#f6f6f6",
+      "shortcuts": [
+        {
+          "shortcut": "↓",
+          "action": {
+            "type": "function",
+            "src": "mailList",
+            "args": "selectnext"
+          }
+        },
+        {
+          "shortcut": "↑",
+          "action": {
+            "type": "function",
+            "src": "mailList",
+            "args": "selectprevious"
+          }
+        },
+        {
+          "shortcut": "→",
+          "action": [
+            {
+              "type": "script",
+              "src": "scripts/load-box",
+              "args": [
+                "{var:current_view}",
+                "next"
+              ]
+            },
+            {
+              "type": "function",
+              "src": "mailList",
+              "args": "selectfirst"
+            }
+          ]
+        },
+        {
+          "shortcut": "←",
+          "action": [
+            {
+              "type": "script",
+              "src": "scripts/load-box",
+              "args": [
+                "{var:current_view}",
+                "prev"
+              ]
+            },
+            {
+              "type": "function",
+              "src": "mailList",
+              "args": "selectfirst"
+            }
+          ]
+        },
+        {
+          "shortcut": "↩",
+          "action": {
+            "type": "script",
+            "src": "scripts/triage",
+            "args": [
+              "open",
+              "{value:mailList.selected.uid}",
+              "{var:current_count}",
+              "{var:bubble_open}"
+            ]
+          }
+        },
+        {
+          "shortcut": "r",
+          "action": {
+            "type": "script",
+            "src": "scripts/triage",
+            "args": [
+              "open",
+              "{value:mailList.selected.uid}",
+              "{var:current_count}",
+              "{var:bubble_open}"
+            ]
+          }
+        },
+        {
+          "shortcut": "e",
+          "action": {
+            "type": "script",
+            "src": "scripts/triage",
+            "args": [
+              "seen",
+              "{value:mailList.selected.uid}",
+              "{var:current_count}",
+              "{var:bubble_open}"
+            ]
+          }
+        },
+        {
+          "shortcut": "l",
+          "action": {
+            "type": "script",
+            "src": "scripts/triage",
+            "args": [
+              "later",
+              "{value:mailList.selected.uid}",
+              "{var:current_count}",
+              "{var:bubble_open}"
+            ]
+          }
+        },
+        {
+          "shortcut": "a",
+          "action": {
+            "type": "script",
+            "src": "scripts/triage",
+            "args": [
+              "aside",
+              "{value:mailList.selected.uid}",
+              "{var:current_count}",
+              "{var:bubble_open}"
+            ]
+          }
+        },
+        {
+          "shortcut": "z",
+          "action": {
+            "type": "script",
+            "src": "scripts/triage",
+            "args": [
+              "bubble",
+              "{value:mailList.selected.uid}",
+              "{var:current_count}",
+              "{var:bubble_open}"
+            ]
+          }
+        },
+        {
+          "shortcut": "1",
+          "action": {
+            "type": "script",
+            "src": "scripts/triage",
+            "args": [
+              "bubble-tomorrow",
+              "{value:mailList.selected.uid}",
+              "{var:current_count}",
+              "{var:bubble_open}"
+            ]
+          }
+        },
+        {
+          "shortcut": "2",
+          "action": {
+            "type": "script",
+            "src": "scripts/triage",
+            "args": [
+              "bubble-weekend",
+              "{value:mailList.selected.uid}",
+              "{var:current_count}",
+              "{var:bubble_open}"
+            ]
+          }
+        },
+        {
+          "shortcut": "3",
+          "action": {
+            "type": "script",
+            "src": "scripts/triage",
+            "args": [
+              "bubble-nextweek",
+              "{value:mailList.selected.uid}",
+              "{var:current_count}",
+              "{var:bubble_open}"
+            ]
+          }
+        }
+      ],
+      "appearance": "light"
+    },
+    "appearance": "light"
+  }
+}

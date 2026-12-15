@@ -1,0 +1,113 @@
+#!/usr/bin/osascript -l JavaScript
+
+// Triage keys in the HEY window, acting on the selected email with HEY's
+// command-line tool. argv: <command> <uid> [count] where uid is
+// "<box item id>:<page>" (set by load-box) and count is the number of
+// rows shown, so the title can count down.
+//   open        ↩ / R   open the email in HEY
+//   seen        E       mark seen, drop it from the list
+//   later       L       move to Reply Later
+//   aside       A       move to Set Aside
+//   bubble      Z       open the bubble-up choices
+//   bubble-tomorrow | bubble-weekend | bubble-nextweek   (1 / 2 / 3 in that bar)
+//   bubble-close        close the bar without doing anything
+// The 4th argument says whether the bubble-up box is open (1/2/3 only work then).
+// Never sends, replies, trashes or deletes.
+
+ObjC.import("Foundation")
+
+// This script's own path is the 4th word of "osascript -l JavaScript <path>".
+function loadHey() {
+  const here = ObjC.unwrap($.NSProcessInfo.processInfo.arguments.objectAtIndex(3)).replace(/[^/]*$/, "")
+  return eval(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(`${here}hey-cli.js`, $.NSUTF8StringEncoding, null)))
+}
+const hey = loadHey()
+
+// HEY bubbles up at 08:00 UTC. These are the times each choice will land on,
+// shown in local time; after bubbling, HEY's own scheduled time is shown.
+function utcMorning(daysAhead) {
+  const n = new Date()
+  return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate() + daysAhead, 8, 0, 0))
+}
+function nextUTCWeekday(target) {
+  const ahead = (target - new Date().getUTCDay() + 7) % 7 || 7
+  return utcMorning(ahead)
+}
+const CHOICES = {
+  "bubble-tomorrow": { flag: "--tomorrow", key: "1", name: "Tomorrow", when: () => utcMorning(1) },
+  "bubble-weekend": { flag: "--weekend", key: "2", name: "Saturday", when: () => nextUTCWeekday(6) },
+  "bubble-nextweek": { flag: "--next-week", key: "3", name: "Monday", when: () => nextUTCWeekday(1) },
+}
+function local(date) {
+  return date.toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+}
+
+// The time HEY actually scheduled for this item, if it reports one.
+function scheduledTime(itemId) {
+  try {
+    const list = hey.json(["bubble", "list", "--json"]).data.scheduled || []
+    const hit = list.find(p => String(p.id) === String(itemId))
+    return hit && hit.bubble_up_schedule && hit.bubble_up_schedule.bubble_up_at ? new Date(hit.bubble_up_schedule.bubble_up_at) : null
+  } catch (e) { return null }
+}
+
+function bar(show) {
+  const ids = { bubbleBar: { hidden: !show, constraints: { size: { height: show ? 0 : 1 } } } }
+  if (show) {
+    // Every choice lands at the same clock time (08:00 UTC), so say it once.
+    const time = utcMorning(1).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })
+    ids.bubbleHeading = { text: `⏫  Bubble up: arrives at ${time}` }
+    for (const [cmd, c] of Object.entries(CHOICES)) {
+      ids[cmd.replace("bubble-", "bubble_")] = { text: `${c.key}  ${c.name}` }
+    }
+  }
+  return { relayout: true, ids }
+}
+
+// Removes the row (the next one gets selected) and counts the title down.
+function done(uid, count, label) {
+  const left = Math.max((parseInt(count) || 1) - 1, 0)
+  const update = bar(false)
+  update.ids.mailList = { data: { modify: { delete: { uids: [uid] } } } }
+  update.ids.hints = { text: hey.hints }
+  update.ids.viewTitle = { text: `${label}  ·  ${left} left` }
+  return { variables: { current_count: left, bubble_open: false }, update }
+}
+
+function run(argv) {
+  const [cmd, uid, count, bubbleOpen] = argv
+  const open = bubbleOpen === "true" || bubbleOpen === "1"
+  const closeBar = () => JSON.stringify({ variables: { bubble_open: false }, update: bar(false) })
+
+  if (cmd === "bubble-close") return closeBar()
+  if (CHOICES[cmd] && !open) return ""  // 1 / 2 / 3 do nothing unless the bubble-up box is open
+  if (!uid || !uid.includes(":")) {
+    return JSON.stringify({ update: { ids: { viewTitle: { text: "Select an email first" } } } })
+  }
+  const [itemId, page] = uid.split(":")
+  try {
+    switch (cmd) {
+      case "open":
+        return JSON.stringify({ open: { type: "url", src: `https://app.hey.com/${page}` } })
+      case "seen":
+        hey.run(["seen", itemId]); return JSON.stringify(done(uid, count, "Marked seen"))
+      case "later":
+        hey.run(["move", itemId, "--to", "replylater"]); return JSON.stringify(done(uid, count, "Moved to Reply Later"))
+      case "aside":
+        hey.run(["move", itemId, "--to", "setaside"]); return JSON.stringify(done(uid, count, "Set aside"))
+      case "bubble":  // Z opens the box, Z again closes it
+        return open ? closeBar() : JSON.stringify({ variables: { bubble_open: true }, update: bar(true) })
+    }
+    if (CHOICES[cmd]) {
+      const c = CHOICES[cmd]
+      hey.run(["bubble", "up", itemId, c.flag])
+      hey.run(["seen", itemId])  // off the unread list until it bubbles up
+      const at = scheduledTime(itemId) || c.when()
+      return JSON.stringify(done(uid, count, `⏫ Bubbles up ${local(at)}`))
+    }
+  } catch (e) {
+    const problem = hey.explain(e)
+    return JSON.stringify({ update: { relayout: true, ids: { viewTitle: { text: problem.title }, hints: { text: problem.detail } } } })
+  }
+  return ""
+}

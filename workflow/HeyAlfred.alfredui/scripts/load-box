@@ -1,0 +1,108 @@
+#!/usr/bin/osascript -l JavaScript
+
+// Reads one HEY box with HEY's command-line tool and prints Alfred UI JSON
+// actions that fill the list. Read-only.
+// argv: [box word] or [current box, "next" | "prev"]
+
+ObjC.import("Foundation")
+
+const BOXES = {
+  imbox:      { title: "Imbox" },
+  replylater: { title: "Reply Later" },
+  setaside:   { title: "Set Aside" },
+}
+
+// "rep" → replylater, "set" → setaside; nothing or no match → imbox.
+function boxFor(word) {
+  const w = (word || "").trim().toLowerCase().replace(/\s+/g, "")
+  return Object.keys(BOXES).find(k => w && k.startsWith(w)) || "imbox"
+}
+
+function step(key, direction) {
+  const keys = Object.keys(BOXES)
+  const move = direction === "next" ? 1 : direction === "prev" ? -1 : 0
+  return keys[(keys.indexOf(key) + move + keys.length) % keys.length]
+}
+
+// This script's own path is the 4th word of "osascript -l JavaScript <path>".
+function loadHey() {
+  const here = ObjC.unwrap($.NSProcessInfo.processInfo.arguments.objectAtIndex(3)).replace(/[^/]*$/, "")
+  return eval(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(`${here}hey-cli.js`, $.NSUTF8StringEncoding, null)))
+}
+const hey = loadHey()
+
+function whenText(iso) {
+  const d = new Date(iso)
+  const mins = Math.round((Date.now() - d) / 60000)
+  if (mins < 60) return `${Math.max(mins, 1)}m ago`
+  if (mins < 24 * 60) return `${Math.round(mins / 60)}h ago`
+  const sameYear = d.getFullYear() === new Date().getFullYear()
+  return d.toLocaleDateString("en-US", sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" })
+}
+
+// "⏫ Wed, Nov 25 at 3:00 AM" when the thread is scheduled to bubble up.
+function bubbleText(p) {
+  const at = p.bubble_up_schedule && p.bubble_up_schedule.bubble_up_at
+  if (!at) return ""
+  return "⏫ " + new Date(at).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })
+}
+
+// "topics/123" for a thread, "contacts/456" for a sender's bundle.
+function pageOf(p) {
+  const match = (p.app_url || "").match(/\/((topics|contacts)\/\d+)/)
+  return match ? match[1] : `topics/${p.topic_id}`
+}
+
+const view = (key, ...options) => hey.json(["box", "view", key, "--json", ...options]).data
+
+// What's new for you in the Imbox, up to about 100: postings with no "seen"
+// flag. HEY lists them first, so this reads a page at a time and stops at the
+// first page ending in a seen one; asking for 100 at once takes 2 s.
+function unread() {
+  let box = view("imbox")
+  let rows = box.postings || []
+  while (rows.length && !rows[rows.length - 1].seen && box.next_page && rows.length < 100) {
+    box = view("imbox", "--page", box.next_page)
+    if (!(box.postings || []).length) break
+    rows = rows.concat(box.postings)
+  }
+  return rows.filter(p => !p.seen)
+}
+
+function run(argv) {
+  const key = step(boxFor(argv[0]), argv[1])
+  const box = BOXES[key]
+
+  let rows = [], problem = null
+  try {
+    rows = key === "imbox" ? unread() : view(key, "--limit", "100").postings || []
+  } catch (e) {
+    problem = hey.explain(e)
+  }
+
+  const src = rows.map(p => {
+    const sender = p.alternative_sender_name || (p.creator && p.creator.name) || ""
+    return {
+      // "<box item id>:<page>": triage commands take the first, opening takes the
+      // second. A bundle has no thread of its own; its page is the sender's.
+      "uid": `${p.id}:${pageOf(p)}`,
+      "mailName.text": p.name || "(no subject)",
+      "mailDetail.text": [sender, whenText(p.active_at), p.visible_entry_count > 1 ? `${p.visible_entry_count} emails` : "", bubbleText(p)]
+        .filter(x => x).join("  ·  "),
+    }
+  })
+
+  // A problem shows as the only row. Its uid has no ":", so triage ignores it.
+  if (problem) src.push({ "uid": "problem", "mailName.text": problem.title, "mailDetail.text": problem.detail })
+
+  const title = key === "imbox" ? "Imbox · unread" : box.title
+  const ids = {
+    mailList: { data: { src } },
+    hints: { text: hey.hints },
+    viewTitle: { text: problem ? box.title : `${title}  ·  ${rows.length}` },
+  }
+  for (const k of Object.keys(BOXES)) {
+    ids[`btn_${k}`] = { contenttintcolour: k === key ? "labelColor" : "secondaryLabelColor" }
+  }
+  return JSON.stringify({ variables: { current_view: key, current_count: rows.length }, update: { ids, relayout: true } })
+}

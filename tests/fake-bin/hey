@@ -1,0 +1,84 @@
+#!/usr/bin/python3
+"""A stand-in for HEY's command-line tool, with made-up emails.
+
+Used by test_workflow.py and for the README screenshot, so neither touches a
+real mailbox. FAKE_HEY picks how it behaves; FAKE_HEY_LOG records each call.
+"""
+import datetime, json, os, sys
+
+args = sys.argv[1:]
+mode = os.environ.get("FAKE_HEY", "")
+
+
+def fail(status, code, error):
+    print(json.dumps({"ok": False, "error": error, "code": code}, indent=2), file=sys.stderr)
+    sys.exit(status)
+
+
+if args == ["--version"]:
+    if mode == "other-tool":
+        fail(2, "", "flag provided but not defined: -version")
+    print("hey version " + {"old": "1.2.0", "newer": "2.0.0"}.get(mode, "1.8.1"))
+    sys.exit()
+
+if os.environ.get("FAKE_HEY_LOG"):
+    with open(os.environ["FAKE_HEY_LOG"], "a") as log:
+        log.write(json.dumps(args) + "\n")
+
+if mode == "signed-out":
+    fail(3, "auth", "Not logged in")
+if mode == "offline":
+    fail(7, "api", 'Get "https://app.hey.com/imbox.json": transport failure')
+if mode == "refuses":
+    fail(1, "usage", "that thread cannot be replied to\nmore detail")
+if mode == "garbage":
+    print("<html>")
+    sys.exit()
+
+
+def ago(**kw):
+    then = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(**kw)
+    return then.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def email(id, sender, subject, when, count=1, **extra):
+    return {"id": id, "topic_id": id + 500, "kind": "topic", "name": subject,
+            "app_url": f"https://app.hey.com/topics/{id + 500}",
+            "creator": {"name": sender}, "active_at": when, "visible_entry_count": count, **extra}
+
+
+BOXES = {
+    "imbox": [
+        email(101, "Priya Raman", "Dinner on Saturday?", ago(minutes=12)),
+        email(102, "Tom Okafor", "Garden plans, round two", ago(hours=1), 4),
+        {"id": 103, "kind": "bundle", "name": "Your table is booked • How was your meal?",
+         "app_url": "https://app.hey.com/contacts/77", "creator": {"name": "Corner Bistro"},
+         "active_at": ago(hours=3), "visible_entry_count": 2},
+        email(104, "Elm Street Library", "The book you reserved is ready", ago(hours=5)),
+        email(105, "Sofia Lindqvist", "Photos from the lake", ago(hours=9), 2),
+        email(106, "Already Read", "This one has been seen", ago(days=2), seen=True),
+    ],
+    "replylater": [email(201, "Marcus Webb", "Can you look over my cover letter?", ago(days=1))],
+    "setaside": [email(301, "Northline Rail", "Your tickets to Boston", ago(days=3))],
+}
+
+if args[:2] == ["box", "view"]:
+    data = {"name": args[2], "postings": BOXES[args[2]]}
+    if mode in ("two-pages", "endless") and "--page" not in args:
+        data = {"postings": [e for e in BOXES["imbox"] if not e.get("seen")], "next_page": "p2"}
+    elif mode == "endless":
+        data["postings"] = [email(n, "Sender", "Subject", ago(days=1)) for n in range(1000, 1030)]
+        data["next_page"] = "more"
+    elif mode == "two-pages":
+        data["postings"] = [email(107, "Next Page", "Still unread", ago(days=1)), BOXES["imbox"][-1]]
+        data["next_page"] = "p3"
+elif args[0] == "search":
+    data = [{"id": 1, "topic_id": 602, "subject": "Garden plans, round two", "messages": [
+        {"creator": {"name": "Tom Okafor"}, "created_at": "2025-03-04T10:00:00Z"}]}]
+    if args[-1] == "nothing":
+        data = []
+elif args[:2] == ["bubble", "list"]:
+    data = {"scheduled": [{"id": 101, "bubble_up_schedule": {"bubble_up_at": "2030-01-05T08:00:00Z"}}]}
+else:
+    data = {}
+print(json.dumps({"ok": True, "data": data}))

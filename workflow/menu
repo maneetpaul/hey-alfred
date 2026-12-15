@@ -1,0 +1,76 @@
+#!/usr/bin/osascript -l JavaScript
+
+// Script Filter behind the workflow's keyword ("h" unless changed).
+//   h            → Imbox (unread), Reply Later, Set Aside
+//   h <words>    → a box whose name starts with it goes first, then HEY
+//                   search results for the words; ↩ opens the email in HEY
+// Each result sets "action" (box | open) for the workflow's Conditional.
+
+ObjC.import("Foundation")
+
+const BOXES = [
+  { key: "imbox", title: "Imbox", subtitle: "Unread emails, with triage keys" },
+  { key: "replylater", title: "Reply Later", subtitle: "Emails waiting on a reply" },
+  { key: "setaside", title: "Set Aside", subtitle: "Emails kept for later" },
+]
+
+// This script's own path is the 4th word of "osascript -l JavaScript <path>".
+function loadHey() {
+  const here = ObjC.unwrap($.NSProcessInfo.processInfo.arguments.objectAtIndex(3)).replace(/[^/]*$/, "")
+  const file = `${here}HeyAlfred.alfredui/scripts/hey-cli.js`
+  return eval(ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(file, $.NSUTF8StringEncoding, null)))
+}
+const hey = loadHey()
+
+function dateText(iso) {
+  const d = new Date(iso)
+  const sameYear = d.getFullYear() === new Date().getFullYear()
+  return d.toLocaleDateString("en-US", sameYear ? { month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" })
+}
+
+function boxItem(b) {
+  return { title: b.title, subtitle: `${b.subtitle}  ·  ↩ show`, arg: b.key, variables: { action: "box" } }
+}
+
+// A problem is one row; when there's a help page, ↩ opens it.
+function problemItem(p) {
+  if (!p.help) return { title: p.title, subtitle: p.detail, valid: false }
+  return { title: p.title, subtitle: `${p.detail}  ·  ↩ open`, arg: p.help, variables: { action: "open" } }
+}
+
+function run(argv) {
+  const query = (argv[0] || "").trim()
+
+  if (!query) {
+    try { hey.check() } catch (e) { return JSON.stringify({ items: [problemItem(hey.explain(e))] }) }
+    return JSON.stringify({ items: [
+      ...BOXES.map(boxItem),
+      { title: "Type to search your email", subtitle: "Results open in HEY", valid: false },
+    ] })
+  }
+
+  const squashed = query.toLowerCase().replace(/\s+/g, "")
+  const boxes = BOXES.filter(b => b.key.startsWith(squashed)).map(boxItem)
+
+  let found = []
+  try {
+    // "--" keeps words that start with a dash from being read as options.
+    found = (hey.json(["search", "--json", "--", query]).data || []).map(t => {
+      const last = (t.messages || []).slice(-1)[0] || {}
+      const sender = last.alternative_sender_name || (last.creator && last.creator.name) || ""
+      return {
+        title: t.subject || "(no subject)",
+        subtitle: [sender, last.created_at ? dateText(last.created_at) : ""].filter(x => x).join("  ·  "),
+        arg: `https://app.hey.com/topics/${t.topic_id}`,
+        variables: { action: "open" },
+      }
+    })
+  } catch (e) {
+    // A box needs `hey` too, so the problem replaces the box choices.
+    return JSON.stringify({ items: [problemItem(hey.explain(e))] })
+  }
+
+  const items = [...boxes, ...found]
+  if (items.length === 0) items.push({ title: "No emails found", valid: false })
+  return JSON.stringify({ items })
+}
