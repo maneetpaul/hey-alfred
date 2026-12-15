@@ -206,20 +206,30 @@
 	<key>readme</key>
 	<string>An unofficial HEY workflow for Alfred. Not affiliated with HEY or 37signals.
 
-## Before you start
+## Setup
 
-You need HEY's own command-line tool, version 1.8.1 or newer, signed in. In Terminal:
+You need HEY's own [command-line tool](https://github.com/basecamp/hey-cli), version 1.8.1 or newer, signed in. In Terminal:
 
-1. Install it: github.com/basecamp/hey-cli
+1. Install it: `brew install --cask basecamp/tap/hey`
 2. Sign in: `hey auth login`
 
-## Use it
+## Usage
 
-Type `hey` for your unread Imbox, Reply Later and Set Aside, or `hey` and some words to search. You can change the keyword below.
+See your unread Imbox, Reply Later and Set Aside via the `hey` keyword, or add some words to search your email.
 
-In the window: ↑↓ move, ←→ switch box, ↩ or R open in HEY, E mark seen, L Reply Later, A Set Aside, Z bubble up (then 1 tomorrow, 2 Saturday, 3 Monday).
+* &lt;kbd&gt;↑&lt;/kbd&gt;&lt;kbd&gt;↓&lt;/kbd&gt; Move through the list.
+* &lt;kbd&gt;←&lt;/kbd&gt;&lt;kbd&gt;→&lt;/kbd&gt; Switch box.
+* &lt;kbd&gt;↩&lt;/kbd&gt; or &lt;kbd&gt;R&lt;/kbd&gt; Open in HEY.
+* &lt;kbd&gt;E&lt;/kbd&gt; Mark as seen.
+* &lt;kbd&gt;L&lt;/kbd&gt; Move to Reply Later.
+* &lt;kbd&gt;A&lt;/kbd&gt; Move to Set Aside.
+* &lt;kbd&gt;Z&lt;/kbd&gt; Bubble up, then &lt;kbd&gt;1&lt;/kbd&gt; tomorrow, &lt;kbd&gt;2&lt;/kbd&gt; Saturday or &lt;kbd&gt;3&lt;/kbd&gt; Monday.
 
-It never sends, replies, trashes or deletes.</string>
+It never sends, replies, trashes or deletes.
+
+## Made with AI
+
+I built this with Claude, which wrote most of the code. I designed and tested it.</string>
 	<key>uidata</key>
 	<dict>
 		<key>B1000000-0000-4000-8000-000000000001</key>
@@ -285,7 +295,7 @@ It never sends, replies, trashes or deletes.</string>
 	<key>variablesdontexport</key>
 	<array/>
 	<key>version</key>
-	<string>1.0.2</string>
+	<string>1.0.3</string>
 	<key>webaddress</key>
 	<string>https://github.com/maneetpaul/hey-alfred</string>
 </dict>

@@ -34,24 +34,26 @@ An unofficial [HEY](https://www.hey.com) workflow for [Alfred](https://www.alfre
 
 **To update,** download the newest release and double-click it again. Your settings are kept.
 
-## Use it
+## Usage
+
+See your unread Imbox, Reply Later and Set Aside, or search your email, via the `hey` keyword.
 
 | Type | What happens |
 |---|---|
 | `hey` | Choose Imbox (unread only), Reply Later or Set Aside |
-| `hey` and some words | Search your email. ↩ opens a result in HEY |
+| `hey` and some words | Search your email. <kbd>↩</kbd> opens a result in HEY |
 
 In the window:
 
 | Key | What it does |
 |---|---|
-| ↑ ↓ | Move through the list |
-| ← → | Switch box (or ⌘1, ⌘2, ⌘3) |
-| ↩ or R | Open the email in HEY, where you can read and reply |
-| E | Mark as seen |
-| L | Move to Reply Later |
-| A | Move to Set Aside |
-| Z | Bubble up: then 1 for tomorrow, 2 for Saturday, 3 for Monday. Z again cancels |
+| <kbd>↑</kbd> <kbd>↓</kbd> | Move through the list |
+| <kbd>←</kbd> <kbd>→</kbd> | Switch box (or <kbd>⌘</kbd><kbd>1</kbd>, <kbd>⌘</kbd><kbd>2</kbd>, <kbd>⌘</kbd><kbd>3</kbd>) |
+| <kbd>↩</kbd> or <kbd>R</kbd> | Open the email in HEY, where you can read and reply |
+| <kbd>E</kbd> | Mark as seen |
+| <kbd>L</kbd> | Move to Reply Later |
+| <kbd>A</kbd> | Move to Set Aside |
+| <kbd>Z</kbd> | Bubble up: then <kbd>1</kbd> for tomorrow, <kbd>2</kbd> for Saturday, <kbd>3</kbd> for Monday. <kbd>Z</kbd> again cancels |
 
 **E, L, A and the bubble-up choices change your real mailbox straight away.** There's no undo key, but you can put an email back in HEY. HEY's tool schedules bubble-ups for 08:00 UTC; the window shows what time that is for you.
 
@@ -62,6 +64,10 @@ In the window:
 The workflow runs the `hey` tool already signed in on your Mac. It never sees your password, and it doesn't save or log your email. It never sends, replies, trashes or deletes.
 
 If something is wrong, such as being signed out, the window says what to do. For anything else, run `hey doctor` in Terminal or [open an issue](https://github.com/maneetpaul/hey-alfred/issues), leaving out anything private.
+
+## Made with AI
+
+I built this with [Claude](https://claude.com), which wrote most of the code. I designed and tested it.
 
 ## License
 
